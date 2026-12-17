@@ -1,16 +1,20 @@
-# AI 应用开发与评测
+# AI 应用开发与模型评测
 
-两个可以直接在浏览器里试用的项目，分别探索**如何校验 Agent 的工具调用**和**如何发现图像处理失败**。仓库中提供源码、复现实验和逐条结果。
+关注大模型如何调用工具、核对数据和处理无法回答的问题。下面三个项目都可以在浏览器里试用，源码中附有评测脚本、逐题记录和失败案例。
 
-| [TraceBench · 设备排障 Agent](https://github.com/LPX443/tracebench-edge) | [Deskew Lab · 文档纠偏](https://github.com/LPX443/deskew-lab) |
-| --- | --- |
-| [![E102 设备排障与工具调用](https://raw.githubusercontent.com/LPX443/tracebench-edge/main/docs/images/agent.png)](https://lpx443.github.io/tracebench-edge/#agent) | [![文档校正结果对照](https://raw.githubusercontent.com/LPX443/deskew-lab/main/docs/text.png)](https://lpx443.github.io/deskew-lab/) |
-| [**排障演示 ↗**](https://lpx443.github.io/tracebench-edge/#agent)　[源码](https://github.com/LPX443/tracebench-edge)　[Agent 评测](https://github.com/LPX443/tracebench-edge/blob/main/reports/agent.json) | [**在线对照 ↗**](https://lpx443.github.io/deskew-lab/)　[源码](https://github.com/LPX443/deskew-lab)　[压力测试](https://github.com/LPX443/deskew-lab/blob/main/results/stress/summary.json) |
-| 查询 E102，逐步查看灯光为什么仍是 5%，再生成演练工单。打开“Agent 评测”查看 A15 中模型凭空补出的指令如何被拦下。 | 先看“纯文本”，再切换到“压力 · 单条斜线”。对比校正前后的残差，看看何时需要保留原图。 |
-| Python · FastAPI · SQLite · Qwen3 · BGE | Python · OpenCV · NumPy |
+| [LedgerLens ChatBI](https://github.com/LPX443/ledgerlens-chatbi) | [TraceBench Agent](https://github.com/LPX443/tracebench-edge) | [Deskew Lab](https://github.com/LPX443/deskew-lab) |
+| --- | --- | --- |
+| [![零售经营分析工作台](https://raw.githubusercontent.com/LPX443/ledgerlens-chatbi/main/reports/workbench.png)](https://lpx443.github.io/ledgerlens-chatbi/) | [![E102 设备排障](https://raw.githubusercontent.com/LPX443/tracebench-edge/main/docs/images/agent.png)](https://lpx443.github.io/tracebench-edge/#agent) | [![文档校正前后对照](https://raw.githubusercontent.com/LPX443/deskew-lab/main/docs/text.png)](https://lpx443.github.io/deskew-lab/) |
+| [**在线问数**](https://lpx443.github.io/ledgerlens-chatbi/) · [源码](https://github.com/LPX443/ledgerlens-chatbi) · [逐题评测](https://lpx443.github.io/ledgerlens-chatbi/static/evaluation.html) | [**排障演示**](https://lpx443.github.io/tracebench-edge/#agent) · [源码](https://github.com/LPX443/tracebench-edge) · [评测](https://github.com/LPX443/tracebench-edge/blob/main/reports/agent.json) | [**在线对照**](https://lpx443.github.io/deskew-lab/) · [源码](https://github.com/LPX443/deskew-lab) · [复核结果](https://github.com/LPX443/deskew-lab/blob/main/results/quality.json) |
+| 问「只看福州」，再问「改成按城市看」。打开查询依据，核对筛选值和 SQL。 | 查询 E102，逐步查看越界指令为什么让亮度停在 5%，再演练工单确认。 | 切换到「压力 · 单条斜线」，查看为什么算法应保留原图并转交复核。 |
+| Python · FastAPI · Qwen3 · MySQL · pandas · ECharts | LangGraph · Function Calling · BM25 · BGE · SQLite | Python · OpenCV · NumPy |
 
-## 实验记录
+## 可以复核的三个结果
 
-- **多工具排障**　Qwen3 4B 在 20 道自建回归题中选对 16 次动作，加入原文、上下文与权限校验后，系统选对 20 次动作。另有 5 组多轮流程检查。网页可回放 10 个合成场景，[本机版](https://github.com/LPX443/tracebench-edge#本地运行)支持自由提问和确认后建单。
-- **检索问答**　12 道可回答的设备回归题中，混合检索有 10 道在前三条结果里找齐全部依据。设备规则补入依赖章节后覆盖 12 道。网页提供浏览器 BM25 与规则计算，BGE 检索和文档上传在本机服务中运行。
-- **计算机视觉**　以剩余倾斜误差不超过 1° 为标准，改进算法在 325 张常规合成图上全部通过，但在 84 张压力样本上只通过 8 张。[复核实验](https://github.com/LPX443/deskew-lab/blob/main/results/quality.json)记录了自动放行的错误和被拦下的正常样本。
+**中文问数能否识别未知商品？**　[ChatBI 的 20 道留出题](https://github.com/LPX443/ledgerlens-chatbi/blob/main/static/eval.json)中，规则和 Qwen3 辅助模式首次都通过 19 道，6 道超范围问题均被正确拒绝。唯一误拒来自“各地区”的词组切分。修复后原题复测 20/20。线上采用浏览器规则，本机可启用 Qwen3 4B。[自动测试](https://github.com/LPX443/ledgerlens-chatbi/actions/workflows/verify.yml)覆盖浏览器、SQLite 和 MySQL 8.4。
+
+[表格分析](https://lpx443.github.io/ledgerlens-chatbi/static/import.html)还可载入 [UCI Online Retail](https://doi.org/10.24432/C5BW33) 的汇总样例，复核 2011 年 10 月到 11 月的销售变化。原始 541,909 行交易明细由 Python 和 SQLite 分别汇总，13 个月的净额逐月一致。可在本机浏览器读取自己的 Excel 或 CSV。数据来自 Daqing Chen (2015)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 清洗并汇总。
+
+**模型给出了用户没输入的指令，工作流会执行吗？**　打开 [TraceBench](https://lpx443.github.io/tracebench-edge/#agent) 的 Agent 评测 A15，查看原始提案与校验后的动作。20 道自建回归题中，动作选择正确数由 16 提升至 20，12 道带参数题的完整匹配数由 10 提升至 12。另通过 5 组多轮测试。[本机 LangGraph 工作流](https://github.com/LPX443/tracebench-edge#langgraph-工作流)支持自由提问和确认后建单，线上为 10 个合成场景的实测回放。
+
+**纠偏误差很小，为什么还要人工复核？**　[Deskew Lab](https://github.com/LPX443/deskew-lab) 在 325 张常规合成图上的平均绝对角度误差从 3.63° 降至 0.08°。在 [84 张压力图](https://github.com/LPX443/deskew-lab/blob/main/results/stress/summary.json)中，启用复核规则后有 83 张保留原图，仍有 1 张被错误校正。
